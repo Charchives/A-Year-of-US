@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Year of Us ❤️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    min-height: 100vh;
+    background: #0d0d0d;
+    font-family: 'Lato', sans-serif;
+  }
+
+  /* Subtle background texture via radial dots */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, #2a2a2a 1px, transparent 1px);
+    background-size: 28px 28px;
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #scene {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.5rem;
+  }
+
+  /* ── floating petals ── */
+  .petal {
+    position: fixed;
+    font-size: 14px;
+    animation: fall linear infinite;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    user-select: none;
+  }
+  @keyframes fall {
+    0%   { transform: translateY(-40px) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.4; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ── to label ── */
+  .to-label {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: #888;
+    letter-spacing: 0.1em;
+    margin-bottom: 28px;
+    text-align: center;
+  }
+  .to-label span { color: #c0392b; }
+
+  /* ── envelope ── */
+  .envelope-wrap {
+    position: relative;
+    width: 380px;
+    max-width: 100%;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .envelope-body {
+    width: 100%;
+    height: 230px;
+    background: #1a1a1a;
+    border-radius: 8px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #2e2e2e;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .envelope-wrap:hover .envelope-body {
+    transform: scale(1.018);
+    box-shadow: 0 12px 48px rgba(192, 57, 43, 0.18);
+  }
+
+  /* flap using clip-path so it can animate */
+  .env-flap {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 115px;
+    background: #111;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 2;
+  }
+  .env-flap.open {
+    transform: rotateX(180deg);
+  }
+
+  .env-bottom-left {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 0;
+    border-bottom: 145px solid #1e1e1e;
+    border-right: 190px solid transparent;
+  }
+  .env-bottom-right {
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 0; height: 0;
+    border-bottom: 145px solid #1e1e1e;
+    border-left: 190px solid transparent;
+  }
+
+  /* red accent line on envelope */
+  .env-accent {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: #c0392b;
+    z-index: 3;
+  }
+
+  .env-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .wax-seal {
+    width: 60px;
+    height: 60px;
+    background: #c0392b;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #922b21;
+    box-shadow: 0 0 0 4px #1a1a1a, 0 0 0 6px #922b21;
+    font-size: 24px;
+    transition: transform 0.25s ease;
+    position: relative;
+  }
+  .envelope-wrap:hover .wax-seal {
+    transform: scale(1.1) rotate(-5deg);
+  }
+
+  /* initials on seal */
+  .seal-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: 0.08em;
+    position: absolute;
+    bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .tap-hint {
+    font-size: 11px;
+    color: #555;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 16px;
+    text-align: center;
+  }
+
+  /* ── letter view ── */
+  #letter-view {
+    display: none;
+    width: 100%;
+    max-width: 620px;
+    animation: riseUp 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @keyframes riseUp {
+    from { opacity: 0; transform: translateY(40px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .paper {
+    background: #fdfaf7;
+    border-radius: 4px;
+    padding: 3rem 3rem 2.8rem;
+    position: relative;
+    font-family: 'Lato', sans-serif;
+    border-top: 4px solid #c0392b;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+  }
+
+  /* lined paper effect */
+  .paper::after {
+    content: '';
+    position: absolute;
+    left: 70px;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: rgba(210,180,180,0.3);
+    pointer-events: none;
+  }
+
+  .paper-header {
+    text-align: center;
+    margin-bottom: 2.2rem;
+    padding-bottom: 1.4rem;
+    border-bottom: 1px solid #e8e0d5;
+  }
+
+  .paper-eyebrow {
+    font-size: 11px;
+    color: #c0392b;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .paper-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 600;
+    color: #1a1a1a;
+    line-height: 1.2;
+  }
+
+  .paper-subtitle {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: #999;
+    margin-top: 6px;
+  }
+
+  /* month entries */
+  .month-block {
+    margin-bottom: 1.6rem;
+    padding-left: 0;
+  }
+
+  .month-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #c0392b;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .month-text {
+    font-size: 14.5px;
+    color: #3a3a3a;
+    line-height: 1.85;
+    font-weight: 300;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 2rem 0;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #e8e0d5;
+  }
+  .divider-heart {
+    color: #c0392b;
+    font-size: 14px;
+  }
+
+  .closing-text {
+    font-size: 14.5px;
+    color: #3a3a3a;
+    line-height: 1.9;
+    font-weight: 300;
+  }
+
+  .closing-sign {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 20px;
+    color: #1a1a1a;
+    margin-top: 2rem;
+    text-align: right;
+    line-height: 1.6;
+  }
+
+  /* back button */
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 1.4rem;
+    background: transparent;
+    border: 1px solid #444;
+    border-radius: 6px;
+    padding: 9px 18px;
+    font-size: 12px;
+    color: #888;
+    cursor: pointer;
+    font-family: 'Lato', sans-serif;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .back-btn:hover {
+    background: #1e1e1e;
+    color: #ccc;
+    border-color: #666;
+  }
+
+  /* mobile */
+  @media (max-width: 480px) {
+    .paper { padding: 2rem 1.5rem 2rem; }
+    .paper::after { left: 0; }
+    .paper-title { font-size: 26px; }
+    .envelope-body { height: 200px; }
+    .env-flap { height: 100px; }
+    .env-bottom-left { border-bottom-width: 125px; }
+    .env-bottom-right { border-bottom-width: 125px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .petal { animation: none; display: none; }
+    #letter-view { animation: none; }
+    .env-flap { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Falling hearts/petals -->
+<div id="petals"></div>
+
+<div id="scene">
+  <p class="to-label">A letter just for you, baby <span>♥</span></p>
+
+  <!-- ENVELOPE -->
+  <div class="envelope-wrap" id="envWrap" onclick="openEnvelope()" role="button" aria-label="Open letter" tabindex="0">
+    <div class="envelope-body">
+      <div class="env-flap" id="flap"></div>
+      <div class="env-bottom-left"></div>
+      <div class="env-bottom-right"></div>
+      <div class="env-accent"></div>
+      <div class="env-center">
+        <div class="wax-seal">
+          ❤️
+        </div>
+      </div>
+    </div>
+    <p class="tap-hint">click to open</p>
+  </div>
+
+  <!-- LETTER -->
+  <div id="letter-view" role="main" aria-label="Anniversary letter">
+    <div class="paper">
+      <div class="paper-header">
+        <div class="paper-eyebrow">One year together</div>
+        <div class="paper-title">A Year of Us</div>
+        <div class="paper-subtitle">A letter just for you, baby.</div>
+      </div>
+
+      <div class="month-block">
+        <div class="month-title">June 2025 · The Beginning</div>
+        <div class="month-text">We didn't think it would get here. What started as playful flirting, a little teasing back and forth, felt too light to become something so real. But something quietly pulled us toward each other baby and here we are, a whole year later. I'm so glad we didn't overthink the start.</div>
+      </div>
+
+      <div class="month-block">
+        <div class="month-title">July 2025 · Getting Closer</div>
+        <div class="month-text">We couldn't stop talking. Every hour felt too short. That honeymoon phase when everything was warm and new and electric. I never wanted it to end. And in a way, it never really did. That feeling of wanting to tell you everything? I still have it baby.</div>
+      </div>
+
+      <div class="month-block">
+        <div class="month-title">August 2025 · The First Real Feeling</div>
+        <div class="month-text">You said you loved me fully, baby. You said you chose me. I don't think you know how much those words meant, how they landed somewhere deep and stayed. That was the moment I knew this wasn't just a feeling. It was a decision. And you made it for me.</div>
+      </div>
+
+      <div class="month-block">
+        <div class="month-title">September 2025 · Learning Each Other</div>
+        <div class="month-text">We started to know each other in the quiet ways — our likes, our moods, the things that make us light up and the things that wear us down. We memorized each other. That kind of knowing is rare. I don't take it lightly. Cancer and Sagittarius 🤝</div>
+      </div>
+
+      <div class="month-block">
+        <div class="month-title">October / November 2025 · The Hard Stretch</div>
+        <div class="month-text">LDR hit differently than we expected. 6,000+ miles is not just distance — it's time zones, missed moments, words that don't land right over a screen. And then there were other things, painful things that piled on top. Those months were hard. Really hard. But we stayed. That says everything. So proud of us baby.</div>
+      </div>
+
+      <div class="month-block">
+        <div class="month-title">December 2025 · Halfway</div>
+        <div class="month-text">I had a realization. Not a dramatic one — just a quiet, certain one: I want you in my life. So I asked. Because halfway through a year with you, I already knew I didn't want the story to stop. I wanted to keep writing it. With you. I want a life with you.</div>
+      </div>
+
+      <div class="month-block">
+        <div class="month-title">January 2026 · Through Something Together</div>
+        <div class="month-text">We talked about everything. Marriage. Plans. The future we're building. It wasn't just dreaming — it felt real, grounded, ours. Those conversations made me feel like we were finally walking in the same direction, side by side, eyes open. 🤞</div>
+      </div>
+
+      <div class="month-block">
+        <div class="month-title">February 2026 · Deeper</div>
+        <div class="month-text">Even with everything we'd been through, February felt light. Playful. The teasing was still there, the warmth was still there. We knew each other better now and instead of making things dull, it made everything sweeter. I love that we never lost that.</div>
+      </div>
+
+      <div class="month-block">
+        <div class="month-title">March / April 2026 · The Disappointments</div>
+        <div class="month-text">These were heavy months. Overthinking crept in every day. There were disappointments I wasn't sure how to carry. But I want you to know — even in the hardest days, I never stopped choosing you. I just didn't always know how to show it. I know we're both still learning.</div>
+      </div>
+
+      <div class="month-block">
+        <div class="month-title">May 2026 · Tested</div>
+        <div class="month-text">May was the most painful. Something broke, and for a moment I didn't know if we'd make it. But we talked. We faced it. And we chose each other anyway. That choice — made in the hardest moment — is the one I'm most proud of. That's real love. ❤️</div>
+      </div>
+
+      <div class="month-block">
+        <div class="month-title">June 2026 · Today</div>
+        <div class="month-text">One year. Every lazy Sunday, every little weekend date, every meal we cooked, every small argument we worked through — it all brought us here. You are my favorite part of every single day baby. You always will be. I can't believe we made it. I'm so glad we did. 🥺🥹</div>
+      </div>
+
+      <div class="divider"><span class="divider-heart">♥</span></div>
+
+      <div class="closing-text">
+        Thank you for babying me when I need it. For guiding me. For choosing me — again and again. For pushing our goals. For being my vitamin every single morning. 🥹<br><br>
+        Thank you for riding along every crazy trip and idea I have. For teaching me how to take care of myself — the food, the exercise, the little things.<br><br>
+        Many will say a Sagittarius and a Cancer are each other's lesson — that it's tough love, impossible odds. But let's prove them wrong baby. Let's keep choosing each other, compromising, and building something they never expected. 😄<br><br>
+        I'm sorry for the times my overthinking hurt us. I know you understand where I come from. Let's always be honest. Let's trust each other fully and share everything — especially the things that matter.<br><br>
+        I'm praying for our Europe dream, our goals. I want to be with you baby. I want to build a life with you. Hope the universe will give us a chance. 🙏🤞💪
+      </div>
+
+      <div class="closing-sign">
+        Happy 1st Anniversary, baby.<br>
+        Here's to forever. ❤️
+      </div>
+    </div>
+
+    <button class="back-btn" onclick="closeEnvelope()">← back to envelope</button>
+  </div>
+</div>
+
+<script>
+  // Falling hearts
+  const symbols = ['❤️', '🌹', '✨', '💕'];
+  const container = document.getElementById('petals');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (8 + Math.random() * 10) + 's';
+    p.style.animationDelay = (Math.random() * 12) + 's';
+    p.style.fontSize = (10 + Math.random() * 10) + 'px';
+    container.appendChild(p);
+  }
+
+  function openEnvelope() {
+    const wrap = document.getElementById('envWrap');
+    const letter = document.getElementById('letter-view');
+    const flap = document.getElementById('flap');
+    const label = document.querySelector('.to-label');
+    flap.classList.add('open');
+    setTimeout(() => {
+      wrap.style.display = 'none';
+      label.style.display = 'none';
+      letter.style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 520);
+  }
+
+  function closeEnvelope() {
+    const wrap = document.getElementById('envWrap');
+    const letter = document.getElementById('letter-view');
+    const flap = document.getElementById('flap');
+    const label = document.querySelector('.to-label');
+    letter.style.display = 'none';
+    flap.classList.remove('open');
+    void flap.offsetWidth;
+    wrap.style.display = 'block';
+    label.style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // keyboard support
+  document.getElementById('envWrap').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' || e.key === ' ') openEnvelope();
+  });
+</script>
+</body>
+</html>
